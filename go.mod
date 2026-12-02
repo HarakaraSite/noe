@@ -6,7 +6,7 @@ require (
 	github.com/OpenRouterTeam/go-sdk v0.9.129
 	github.com/coder/websocket v1.8.15
 	github.com/fsnotify/fsnotify v1.10.1
-	github.com/go-quickjs/go-quickjs v0.43.0
+	github.com/go-quickjs/go-quickjs v0.46.0
 	github.com/ncruces/go-sqlite3 v0.38.0
 	github.com/openai/openai-go/v3 v3.105.0
 	golang.org/x/image v0.48.0
