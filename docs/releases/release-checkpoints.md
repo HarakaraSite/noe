@@ -5394,3 +5394,23 @@ The version-command test passed. A Linux amd64 candidate reported
 `noe v2.34.0` and used a local ACP fixture to create and resume a session
 in separate processes, answer a permission request, and cancel a prompt.
 Release evidence is under `/var/tmp/noe-v2.34.0-release-pKYnUJIX`.
+
+## v2.34.0 publication and installation — 2026-12-02
+
+The annotated tag `3af7c19f758a989b4310cb39bc0666e9833dae6c` points to
+`8e39329c81a3c8313e5d7dfcfd6bf1cc5c9d60c7`. Forgejo run 266 (job 287) succeeded and
+release 201 published the tagged notes, six binaries and `SHA256SUMS`.
+[Workflow](https://forge.harakara.site/littleisland/noe/actions/runs/77) · [Release](https://forge.harakara.site/littleisland/noe/releases/tag/v2.34.0)
+
+All six downloaded binaries matched the published checksums, target OS
+and architecture, clean tagged revision, CGO-free build settings, and
+dependency checksums. The Linux amd64 asset reported `noe v2.34.0` and
+passed the ACP create, resume and cancellation checks with the local adapter.
+The directly resolved Go module matched the tag across 28 changed files.
+External stdlib and agent consumers passed, including both agent modes.
+
+The Linux amd64 asset was installed atomically at `/home/agent/.local/bin/noe`
+and `/home/agent/projects/noe/noe`. Both report `noe v2.34.0` and match
+SHA256 `0712988ce035aff6d47fc66bdfee7716ea331e4fea6d01f5276907406147af04`.
+PATH resolves to `/home/agent/.local/bin/noe`. Both previous v2.33.0
+executables are retained under `/var/tmp/noe-v2.34.0-install-p9_q3n0o`.
