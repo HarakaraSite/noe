@@ -19,6 +19,7 @@
 | [web-basics](web-basics/README.md) | Complete UTF-8 writes, User Timing entries, and CustomEvent detail (unreleased source) | None |
 | [http](http/README.md) | Local Fetch/serve round trips, streamed uploads, JSON/binary downloads, HTTP servers, and HTTPS/WSS (v2.17.0+) | Local examples need no service; HTTPS requires a certificate/key pair |
 | [process](process/README.md) | 常駐子プロセス、JSONL通信、パイプライン | 不要 |
+| [acp](acp/README.md) | Create an ACP v2 conversation and resume it in a later NOE run | ACP adapter and its authentication |
 | [mcp](mcp/README.md) | 公式SDKでExa MCPへ接続、ローカルHTTP/SSE往復 | ローカル例は不要、Exa例は外部接続 |
 | [daemon](daemon/README.md) | JSでTCP待受、JSONL要求、SIGTERM終了と外部からの起動停止 | 不要 |
 | [low-level](low-level/README.md) | Positional file I/O, TCP/Unix/TLS streams, UDP datagrams (v2.18.0+), and OS signals | Local examples; TLS needs a certificate/key pair, UDP needs no credentials |

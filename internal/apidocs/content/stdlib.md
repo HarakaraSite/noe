@@ -16,6 +16,7 @@ Use the standard global `fetch()` for HTTP requests. Import NOE-specific listene
 
 | Module | Summary |
 | --- | --- |
+| noe:acp | ACP v2 stdio agents, session creation and resumption, and text prompts. |
 | node:assert | Assertions for values and errors. |
 | node:async_hooks | Async execution context and hooks. |
 | node:buffer | Byte buffers and base64 helpers. |
@@ -45,6 +46,8 @@ Use the standard global `fetch()` for HTTP requests. Import NOE-specific listene
 The local command-line runtime selects these modules through its execution profile. A Go host selects filesystem, process metadata, standard I/O, commands, DNS, fetch, serving, WebSockets, and Workers independently; `noe:docs` remains a full catalog even when a capability is disabled. `noe:process` is installed when Commands, ProcessInfo, or Stdio is selected; with none of them it is absent. Commands select the six command exports, ProcessInfo selects the named `process` export and the global process object, and Stdio selects the named stream exports. The default namespace contains exactly the selected named exports, so process metadata is under `default.process`. The named process export is the same object as global `process`; its stream properties are present when Stdio is also selected. `noe:fs` requires the filesystem capability and uses the same filesystem view for its async, sync, handle, watch, and stream operations. `execFile` already returns a promise. `noe:fs.createReadStream` and `noe:fs.createWriteStream` return Web Streams, not Node streams. Workers load through the selected execution's loader factory, whose contract is documented in node:worker_threads.
 
 Use `open` from `noe:fs` for reads and writes through an open file handle, and `noe:sockets` for raw TCP/Unix byte streams. HTTP and WebSocket APIs handle requests and messages, not raw byte-stream sockets. The WebSockets capability selects the WebSocket client and server APIs; it is distinct from NOE's raw network socket module. Fetch also enables the global EventSource API for SSE subscriptions. Use the NOE-specific `spawn` export from `noe:process` for owned child-process handles. See globals for APIs installed directly on globalThis.
+
+Commands also selects `noe:acp`, which owns one ACP adapter process and session per `spawn` call.
 
 ### Source basis
 

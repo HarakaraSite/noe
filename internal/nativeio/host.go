@@ -49,6 +49,7 @@ type Host struct {
 	wg          sync.WaitGroup
 	stopRuntime func() bool
 	spawnValue  quickjs.Value
+	directoryOf quickjs.Value
 	stdioValues map[string]quickjs.Value
 }
 
@@ -124,6 +125,11 @@ func install(rt *quickjs.Runtime, opts Options, modules Modules) (result *Host, 
 				return nil, e
 			}
 			h.spawnValue = spawn
+			h.directoryOf, e = values.Get("directoryOf")
+			if e != nil {
+				h.Close()
+				return nil, e
+			}
 		}
 	}
 	installs := []struct {
@@ -149,6 +155,10 @@ func install(rt *quickjs.Runtime, opts Options, modules Modules) (result *Host, 
 // Spawn returns the owner-thread adapter for composition with captured command
 // exports. This host owns its children; the module installer owns publication.
 func (h *Host) Spawn() quickjs.Value { return h.spawnValue }
+
+// DirectoryOf returns a private JS accessor for the working directory selected
+// by command policy, including the physical path of a rooted Profile.
+func (h *Host) DirectoryOf() quickjs.Value { return h.directoryOf }
 
 // Stdio returns the owner-thread Web Streams for process-module composition.
 func (h *Host) Stdio() map[string]quickjs.Value { return h.stdioValues }

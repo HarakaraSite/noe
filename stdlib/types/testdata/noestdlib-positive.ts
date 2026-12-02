@@ -51,6 +51,7 @@ import {runInNewContext} from "node:vm";
 import {SHARE_ENV as WORKER_SHARE_ENV, Worker as NodeWorker} from "worker_threads";
 import {gzipSync} from "zlib";
 
+import {spawn as spawnACP, type Client as ACPClient, type PromptResult as ACPPromptResult} from "noe:acp";
 import {docs, searchDocs, type DocsSearchResult} from "noe:docs";
 import {
   createWebSocket,
@@ -193,6 +194,30 @@ const bareChildTypeMatches: ChildProcess = ownedChild;
 const ownedStatus: number | null = (await ownedChild.exited).code;
 await ownedChild.close();
 await bareOwnedChild.close();
+async function acpTypeFixture(cwd: string, savedSessionId: string): Promise<void> {
+  await using session = await spawnACP("codex-acp", undefined, {
+    cwd,
+    env: {PATH: "/usr/bin", OPTIONAL: null},
+    sessionId: savedSessionId,
+    onUpdate(update, sessionId) {
+      const kind: string = update.sessionUpdate;
+      console.log(sessionId, kind);
+    },
+    async onPermission(params, signal) {
+      if (signal.aborted) return null;
+      return params.options.find(option => option.kind === "reject_once")?.optionId;
+    },
+  });
+  const client: ACPClient = session;
+  const sessionId: string = client.sessionId;
+  const result: ACPPromptResult = await client.prompt("Continue the conversation.");
+  const error: object | undefined = result.error;
+  const stopReason: string | null = result.stopReason;
+  const cancel: Promise<void> = client.cancel();
+  const close: Promise<void> = client.close();
+  void [sessionId, error, stopReason, cancel, close];
+}
+void acpTypeFixture;
 const fetched: Promise<Response> = fetch("https://example.test");
 const eventSource = new EventSource(new URL("https://example.test/events"), {withCredentials: true});
 eventSource.onmessage = event => { const data: string = event.data; const id: string = event.lastEventId; void [data, id]; };

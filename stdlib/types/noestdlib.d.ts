@@ -1762,6 +1762,46 @@ declare module "noe:docs" {
   export import searchDocs = NOEStdlib.searchDocs;
   export type DocsSearchResult = NOEStdlib.DocsSearchResult;
 }
+declare module "noe:acp" {
+  export interface SessionUpdate {
+    readonly sessionUpdate: string;
+    readonly [key: string]: unknown;
+  }
+  export interface PermissionOption {
+    readonly optionId: string;
+    readonly name: string;
+    readonly kind: string;
+    readonly [key: string]: unknown;
+  }
+  export interface PermissionRequest {
+    readonly sessionId: string;
+    readonly title: string;
+    readonly description?: string | null;
+    readonly options: readonly PermissionOption[];
+    readonly [key: string]: unknown;
+  }
+  export interface SpawnOptions {
+    cwd?: string;
+    env?: NOEStdlib.SpawnOptions["env"];
+    sessionId?: string;
+    onUpdate?: (update: SessionUpdate, sessionId: string) => void;
+    onPermission?: (params: PermissionRequest, signal: AbortSignal) => string | null | undefined | Promise<string | null | undefined>;
+  }
+  export interface PromptResult {
+    messageId: string;
+    text: string;
+    stopReason: string | null;
+    error?: { code: number; message: string; data?: unknown };
+  }
+  export interface Client {
+    readonly sessionId: string;
+    prompt(text: string): Promise<PromptResult>;
+    cancel(): Promise<void>;
+    close(): Promise<void>;
+    [Symbol.asyncDispose](): Promise<void>;
+  }
+  export function spawn(command: string, args?: readonly string[], options?: SpawnOptions): Promise<Client>;
+}
 declare module "noe:http" {
   export import serve = NOEStdlib.serve;
   export import createWebSocket = NOEStdlib.createWebSocket;

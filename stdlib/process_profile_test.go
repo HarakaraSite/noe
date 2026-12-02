@@ -39,6 +39,8 @@ func TestProfileProcessCapabilityCombinations(t *testing.T) {
 			result, err := stdlib.Execute(ctx, stdlib.Source{Name: "memory:process-selection", Virtual: true, Module: true, Code: fmt.Sprintf(`
 const info=%v, stdio=%v, commands=%v;
 const api=await import("noe:process").catch(()=>null);
+const acp=await import("noe:acp").catch(()=>null);
+if ((typeof acp?.spawn==="function")!==commands) throw Error("ACP command capability");
 if (Boolean(api)!==(info||stdio||commands)) throw Error("module availability");
 if ((typeof process!=="undefined")!==info) throw Error("metadata global selection");
 if (api) {
@@ -136,7 +138,8 @@ func TestProfileCommandAuthorizationIncludesSpawn(t *testing.T) {
 	defer cancel()
 	result, err := stdlib.Execute(ctx, stdlib.Source{Name: "memory:denied-commands", Virtual: true, Module: true, Code: `
 import {spawn,execFile} from "noe:process";
-for (const run of [spawn,execFile]) {
+import {spawn as spawnACP} from "noe:acp";
+for (const run of [spawn,execFile,spawnACP]) {
   const error=await run("denied-command").then(()=>null,error=>error);
   if (!error || !error.message.includes("fixture command denied")) throw Error("command bypassed authorization");
 }
@@ -144,7 +147,7 @@ for (const run of [spawn,execFile]) {
 		attempts++
 		return errors.New("fixture command denied")
 	}}}})
-	if err != nil || result.Code != 0 || attempts != 2 {
+	if err != nil || result.Code != 0 || attempts != 3 {
 		t.Fatalf("authorization result=%+v attempts=%d error=%s", result, attempts, stdlib.Diagnostic(err))
 	}
 }

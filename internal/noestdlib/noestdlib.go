@@ -124,6 +124,12 @@ func InstallProfile(rt *quickjs.Runtime, cfg ProfileConfig) (_ *ProfileBindings,
 			closeAdapters()
 			return nil, err
 		}
+		if cfg.Native.Commands && core.Run != nil {
+			if err := installACP(rt, host); err != nil {
+				closeAdapters()
+				return nil, err
+			}
+		}
 	}
 	return result, nil
 }

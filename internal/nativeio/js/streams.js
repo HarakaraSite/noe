@@ -1,6 +1,7 @@
 (host => {
   "use strict";
   const noop = () => {};
+  const directories = new WeakMap();
 
   function readable(endpoint) {
     let stopped = false;
@@ -66,7 +67,7 @@
     if (env !== undefined) payload.env = env;
     const child = await host.spawn(JSON.stringify(payload));
     child.exited.catch(noop);
-    return {
+    const handle = {
       pid: child.pid,
       stdin: child.stdin ? writable(child.stdin) : null,
       stdout: child.stdout ? readable(child.stdout) : null,
@@ -79,7 +80,10 @@
       close: () => child.close(),
       async [Symbol.asyncDispose]() { await this.close(); },
     };
+    directories.set(handle, child.directory);
+    return handle;
   }
 
-  return { stdin: readable(host.stdin), stdout: writable(host.stdout), stderr: writable(host.stderr), spawn };
+  return { stdin: readable(host.stdin), stdout: writable(host.stdout), stderr: writable(host.stderr), spawn,
+    directoryOf: child => directories.get(child) };
 })

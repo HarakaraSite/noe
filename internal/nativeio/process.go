@@ -97,7 +97,7 @@ func (h *Host) spawn(payload string) *quickjs.Promise {
 		}
 		return child, nil
 	}, func(value any) (any, error) {
-		return h.childObject(value.(*process.Child), request)
+		return h.childObject(value.(*process.Child), request, prepared.Dir)
 	}, func(value any) {
 		if c, ok := value.(*process.Child); ok && c != nil {
 			_ = c.Close()
@@ -169,14 +169,14 @@ func (s *childState) recordPumpError(err error, src, dst *endpoint) {
 	s.mu.Unlock()
 }
 
-func (h *Host) childObject(child *process.Child, request spawnRequest) (quickjs.Value, error) {
+func (h *Host) childObject(child *process.Child, request spawnRequest, directory string) (quickjs.Value, error) {
 	s := &childState{h: h, child: child}
 	if !h.own(s) {
 		return quickjs.Value{}, h.operationError()
 	}
 	h.release(child)
 	o := h.rt.NewObject()
-	if err := o.Set("pid", child.PID); err != nil {
+	if err := errors.Join(o.Set("pid", child.PID), o.Set("directory", directory)); err != nil {
 		_ = s.Close()
 		return quickjs.Value{}, err
 	}
