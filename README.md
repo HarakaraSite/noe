@@ -39,7 +39,11 @@ and the [filesystem migration](docs/development/stdlib-noe-fs.md).
 · [Examples](examples/README.md)
 · [日本語](README.ja.md)
 
-[v2.33.0 release notes](docs/releases/v2.33.0.md) · [Download binaries](https://forge.harakara.site/littleisland/noe/releases/tag/v2.33.0)
+[v2.34.0 release notes](docs/releases/v2.34.0.md) · [Download binaries](https://forge.harakara.site/littleisland/noe/releases/tag/v2.34.0)
+
+v2.34.0 adds `noe:acp` for calling external agents from JavaScript.
+Start an adapter for one instruction, close it, and resume the conversation
+later with its session ID. [Codex and Claude Code examples](examples/acp/README.md)
 
 v2.33.0 adds named system instructions that an instance owner can add,
 replace, and remove while an agent is running or idle. They persist across

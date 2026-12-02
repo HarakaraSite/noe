@@ -5379,3 +5379,18 @@ The verified Linux amd64 asset was installed atomically at
 PATH resolves to `/home/agent/.local/bin/noe`. Previous v2.32.2 binaries are
 retained in `/var/tmp/noe-v2.33.0-install-h5daf_sq`. Installed verification reuses the published
 asset's runtime checks.
+
+## v2.34.0 preparation — 2026-12-02
+
+The release includes the built-in ACP v2 preview client from `0b97a01`,
+the JIT-disabled go-quickjs v0.46.0 upgrade from `81dad94`, and the four
+dependency updates from `66fde84`. The combined changes passed the Linux
+amd64 unit and CLI E2E suites, external stdlib and agent consumer checks,
+and CGO-free builds for all six distribution targets. The SQLite check
+read a committed row from another NOE process. Implementation results
+are under `/var/tmp/noe-deps-check-yn7TYki8`.
+
+The version-command test passed. A Linux amd64 candidate reported
+`noe v2.34.0` and used a local ACP fixture to create and resume a session
+in separate processes, answer a permission request, and cancel a prompt.
+Release evidence is under `/var/tmp/noe-v2.34.0-release-pKYnUJIX`.
