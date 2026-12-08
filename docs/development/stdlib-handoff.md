@@ -65,6 +65,22 @@ PATH resolves to the former. Previous v2.32.1 binaries are retained in
 `/var/tmp/noe-v2.32.2-install-2z8kd8ql`.
 [Publication and installation record](../releases/release-checkpoints.md#v2322-publication-and-installation--2026-11-24)
 
+## Idea — Background conversation summaries in noebot
+
+Keep the main conversation running while a separate job summarizes work
+when the context budget is under pressure. A `beforeModelRequest` hook could
+check `api.context.get().executionContext` and hand the source material to
+the noebot host. The main conversation would wait for job acceptance and
+then continue through trim and the next model request. The host would run
+an independent job with `notify: false` and save its Markdown result for
+later use within the same conversation.
+
+Capture the source material before trim. Existing response and tool hooks
+could collect progress, decisions, and unresolved work as it happens. A
+variant that summarizes the exact blocks about to be trimmed would need
+NOE to expose those blocks before deletion. The trigger, input selection,
+and reuse of completed notes are open design questions.
+
 ## Previous release — v2.32.1 published and installed
 
 Managed OpenAI Responses requests retry on
