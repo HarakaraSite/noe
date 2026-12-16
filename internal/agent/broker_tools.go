@@ -206,7 +206,7 @@ func (h *Host) runJS(requestContext context.Context, op *Operation, request runJ
 		case h.opts.Execute == nil:
 			err = errors.New("agent execution runtime is unavailable")
 		default:
-			config, _ := json.Marshal(hookDefaults(run))
+			config, _ := json.Marshal(run.inheritedConfig())
 			if requestContext.Err() != nil {
 				cancel()
 			}

@@ -8,6 +8,7 @@ import { generate } from "noe:model";
 async function publicAPIExamples(): Promise<void> {
   const models = await list_models({kind: "agent"});
   const model: NOEAgent.ModelInfo | undefined = models[0];
+  const defaultMaxTokens: number | undefined = model?.defaultMaxTokens;
 
   const snapshot = await run_agent({
     provider: "openrouter",
@@ -80,7 +81,7 @@ async function publicAPIExamples(): Promise<void> {
 
   const log = analyze_log("", {runId: "run-id"});
   const logStatus: string = log.status;
-  void [model, answer, state, choice, image, generated, finishReason, saved, logStatus];
+  void [defaultMaxTokens, answer, state, choice, image, generated, finishReason, saved, logStatus];
 }
 
 void publicAPIExamples;

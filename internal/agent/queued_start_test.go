@@ -80,7 +80,9 @@ func TestQueuedStartDoesNotPublishAfterStartupInvalidation(t *testing.T) {
 			defer cancel()
 			entered, release := make(chan struct{}), make(chan struct{})
 			h := NewHost(Options{Models: reviewModels{list: func(ctx context.Context, query model.ModelQuery) ([]model.Model, error) {
-				if query.Provider != "" {
+				// Pause at provider validation, after the candidate transcript is built.
+				// Managed starts reuse the limits resolved at spawn.
+				if query.Provider == "" {
 					close(entered)
 					select {
 					case <-release:

@@ -21,6 +21,7 @@ type Config struct {
 	ContextBudget          *ContextBudget   `json:"contextBudget,omitempty"`
 	ContextPolicy          *ContextPolicy   `json:"contextPolicy,omitempty"`
 	ExecutionLimits        *ExecutionLimits `json:"executionLimits,omitempty"`
+	maxTokensPresent       bool
 	contextBudgetPresent   bool
 	contextPolicyPresent   bool
 	executionLimitsPresent bool
@@ -38,6 +39,7 @@ func (c *Config) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, &fields); err != nil {
 		return err
 	}
+	_, c.maxTokensPresent = fields["maxTokens"]
 	_, c.contextBudgetPresent = fields["contextBudget"]
 	if raw, exists := fields["contextPolicy"]; exists {
 		c.contextPolicyPresent = true
@@ -59,6 +61,10 @@ func (c *Config) UnmarshalJSON(data []byte) error {
 }
 
 func (c Config) MarshalJSON() ([]byte, error) {
+	var maxTokens *int
+	if c.maxTokensPresent || c.MaxTokens != 0 {
+		maxTokens = &c.MaxTokens
+	}
 	var rawBudget jsonv1.RawMessage
 	if c.ContextBudget != nil {
 		encoded, err := json.Marshal(c.ContextBudget)
@@ -94,14 +100,14 @@ func (c Config) MarshalJSON() ([]byte, error) {
 		Model           string            `json:"model,omitempty"`
 		Name            string            `json:"name,omitempty"`
 		System          string            `json:"system,omitempty"`
-		MaxTokens       int               `json:"maxTokens,omitempty,omitzero"`
+		MaxTokens       *int              `json:"maxTokens,omitzero"`
 		Effort          string            `json:"effort,omitempty"`
 		Cwd             string            `json:"cwd,omitempty"`
 		Hooks           *HookModules      `json:"hooks,omitzero"`
 		ContextBudget   jsonv1.RawMessage `json:"contextBudget,omitzero"`
 		ContextPolicy   jsonv1.RawMessage `json:"contextPolicy,omitzero"`
 		ExecutionLimits jsonv1.RawMessage `json:"executionLimits,omitzero"`
-	}{c.Provider, c.Model, c.Name, c.System, c.MaxTokens, c.Effort, c.Cwd, c.Hooks, rawBudget, rawContextPolicy, rawExecutionLimits})
+	}{c.Provider, c.Model, c.Name, c.System, maxTokens, c.Effort, c.Cwd, c.Hooks, rawBudget, rawContextPolicy, rawExecutionLimits})
 }
 
 // HookModules keeps Config comparable for callers that use it as a settings

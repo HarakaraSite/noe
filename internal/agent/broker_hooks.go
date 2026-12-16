@@ -84,7 +84,7 @@ func (h *Host) beginHookScope(parent *Operation, request hookScopeRequest) (hook
 		}
 	}
 	ownerCtx := owner.ctx
-	defaults := hookDefaults(owner)
+	defaults := owner.inheritedConfig()
 	h.mu.Unlock()
 
 	child := h.NewOperation(ownerCtx)
@@ -192,18 +192,6 @@ func validHookPhase(phase string) bool {
 		return true
 	default:
 		return false
-	}
-}
-
-func hookDefaults(owner *agentRun) Config {
-	return Config{
-		Provider: owner.config.Provider, Model: owner.config.Model,
-		MaxTokens: owner.config.MaxTokens, Effort: owner.config.Effort,
-		Hooks:                cloneHookModules(owner.config.Hooks),
-		ContextBudget:        cloneContextBudget(owner.config.ContextBudget),
-		contextBudgetPresent: owner.config.ContextBudgetPresent || owner.config.ContextBudget != nil,
-		ContextPolicy:        cloneContextPolicy(owner.config.ContextPolicy),
-		contextPolicyPresent: owner.config.ContextPolicyPresent || owner.config.ContextPolicy != nil,
 	}
 }
 

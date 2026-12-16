@@ -177,11 +177,13 @@ SDK側の暗黙のretryは無効のまま、NOE側で上記の再試行だけを
 
 `runJSInput`を`javascript`にすると、Responsesの`run_js`だけをtext custom toolとして送信し、モデルが生成したJavaScript原文をhookの`rawArguments`へ渡します。組込みproviderでは`openai-chatgpt`だけがこの形式を既定で使います。
 
-モデルentryの`catalog`は選択用metadataとして通信設定から分離し、送信パラメータには含めません。
+The `catalog` object stays out of the request body. The [per-model output limit](model-catalog.md#per-model-output-limits) in `catalog.defaultMaxTokens` supplies `maxTokens` when no explicit value applies.
 
 `${configDir}`はXDGに従ったNOE設定directory、`${userAgent}`は`noe/<version>`へ展開します。前者は`keyFile`・`oauthFile`、後者は`headers`で使えます。キー自体の環境変数展開や任意コード実行は行いません。
 
-静的`parameters`を土台に、実行時のmodel・messages/input・tools・streamを設定します。明示した`maxTokens`と`effort`が対応するパラメータより優先します。`effort: "auto"`は実行時のeffort指定を加えず、設定されたprovider既定値に任せます。APIやモデルが受け取るパラメータの違いは設定側で合わせてください。
+静的`parameters`を土台に、実行時のmodel・messages/input・tools・streamを設定します。明示した`effort`が対応するパラメータより優先します。`effort: "auto"`は実行時のeffort指定を加えず、設定されたprovider既定値に任せます。APIやモデルが受け取るパラメータの違いは設定側で合わせてください。
+
+A positive effective `maxTokens` overrides `parameters.max_tokens` for Chat Completions or `parameters.max_output_tokens` for Responses. An explicit `0` leaves static parameters unchanged.
 
 Responsesでは全履歴を送る方式を使い、`store: false`にします。既定で`include: ["reasoning.encrypted_content"]`を要求し、返されたreasoning itemsをtool callと一緒に次のinputへ渡します。独自の会話履歴をサーバーへ保存するAPIは提供しません。
 

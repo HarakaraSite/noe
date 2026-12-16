@@ -27,6 +27,38 @@
 
 この例では`gpt-6-luna`の既定のResponses経路も保持します。通信設定の`api`・`path`・`parameters`などは`catalog`の外側に置きます。`catalog`は要求bodyへ送信せず、認証・接続設定もカタログAPIへ含めません。
 
+## Per-model output limits
+
+Set `providers.<provider>.models.<model>.catalog.defaultMaxTokens` in the
+external configuration file. Replace the sample model ID with the exact ID
+you call. The value 32,768 is an example. No built-in model sets this field.
+
+```json
+{
+  "providers": {
+    "openrouter": {
+      "models": {
+        "example/model": {
+          "catalog": { "defaultMaxTokens": 32768 }
+        }
+      }
+    }
+  }
+}
+```
+
+`noe:agent` and `noe:model`'s `generate()` use an explicit `maxTokens` first.
+A child agent that omits it inherits an explicit parent setting, including
+`0`, even if it switches models. Otherwise each call uses the selected
+provider and model's `defaultMaxTokens`. A parent model's catalog default
+stays with that model. An explicit `maxTokens: 0` skips the catalog default.
+With zero or no applicable limit, the provider settings apply.
+
+For agent context budgeting, the response reserve uses the larger of the
+effective positive `maxTokens` and `contextPolicy.responseReserveTokens`.
+If neither applies, `maxOutputTokens` can supply the reserve. This capacity
+field never sets or caps the generation limit.
+
 ## JavaScriptからの取得
 
 ```js
@@ -40,7 +72,7 @@ console.log(JSON.stringify(agents, null, 2));
 console.log(JSON.stringify(imageModels, null, 2));
 ```
 
-返却値は`[{provider, model, kind, description?, tags?, capabilities?, contextWindow?, maxOutputTokens?, efforts?}, ...]`です。provider、model IDの順で並び、該当なしは`[]`、不明なprovider指定はエラーです。`provider`・`kind`はどちらも省略できます。通常JSとagentの`run_js`で利用でき、`run_js`では`await import("noe:agent")`から取得します。
+返却値は`[{provider, model, kind, description?, tags?, capabilities?, contextWindow?, maxOutputTokens?, defaultMaxTokens?, efforts?}, ...]`です。provider、model IDの順で並び、該当なしは`[]`、不明なprovider指定はエラーです。`provider`・`kind`はどちらも省略できます。通常JSとagentの`run_js`で利用でき、`run_js`では`await import("noe:agent")`から取得します。
 
 取得にAPIキーや外部API要求は不要です。子プロセスからも親ホストの固定済みカタログを参照します。取得結果をJS側で変更してもホストのカタログは変わりません。
 
@@ -54,9 +86,10 @@ console.log(JSON.stringify(imageModels, null, 2));
 | `capabilities` | `tools`・`vision`・`reasoning`など、能力名と真偽値のmap |
 | `contextWindow` | モデルのcontext windowのtoken数。省略または0なら不明 |
 | `maxOutputTokens` | モデルの最大出力token数。省略または0なら不明 |
+| `defaultMaxTokens` | Optional nonnegative integer output limit per request. Zero or omission leaves the catalog default unset. |
 | `efforts` | 選択候補として記録するeffortの配列 |
 
-能力の項目がない場合は不明です。`false`は未対応という記録です。モデル能力とNOEの入力対応は別で、モデルに`vision: true`を設定してもagentへ画像を渡す機能は追加されません。既知の`contextWindow`は自動context管理で実行履歴の入力予算を計算する際に使われます。window由来の予算計算では、`maxOutputTokens`は正の`maxTokens`と`contextPolicy.responseReserveTokens`のどちらも指定されていない場合に応答予約として使われます。これらのcatalog値はproviderへの出力上限を設定せず、呼出しを制限しません。windowが不明で明示`contextBudget.inputTokens`もない場合の1,000,000-token fallbackは、モデルcapacityを表しません。`efforts`と`capabilities`は選択用の情報です。ルートagent起動時は引き続きprovider・model・effortを明示します。
+能力の項目がない場合は不明です。`false`は未対応という記録です。モデル能力とNOEの入力対応は別で、モデルに`vision: true`を設定してもagentへ画像を渡す機能は追加されません。既知の`contextWindow`は自動context管理で実行履歴の入力予算を計算する際に使われます。windowが不明で明示`contextBudget.inputTokens`もない場合の1,000,000-token fallbackは、モデルcapacityを表しません。`efforts`と`capabilities`は選択用の情報です。ルートagent起動時は引き続きprovider・model・effortを明示します。
 
 カタログは利用者が選んだ候補一覧であり、プロバイダの全モデル一覧や利用可能性の保証ではありません。`catalog`がない通信設定だけのモデルは一覧へ出ませんが、直接指定して実行できます。`"catalog": null`で一覧から外し、`"モデルID": null`でそのモデルの通信上書きも含めて削除します。新しいモデルの追加も同じJSONで行えます。
 

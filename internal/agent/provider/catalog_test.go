@@ -157,6 +157,8 @@ func TestCatalogRejectsInvalidMetadataAndModelTransport(t *testing.T) {
 		`{"catalog":{"unknown":true}}`,
 		`{"catalog":{"kind":"messages"}}`,
 		`{"catalog":{"contextWindow":-1}}`,
+		`{"catalog":{"defaultMaxTokens":-1}}`,
+		`{"catalog":{"defaultMaxTokens":1.5}}`,
 		`{"catalog":{"capabilities":{"vision":"yes"}}}`,
 		`{"catalog":{"efforts":["bogus"]}}`,
 		`{"catalog":{},"api":"messages"}`,

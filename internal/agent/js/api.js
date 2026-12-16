@@ -82,6 +82,7 @@ export function createAgentAPI({ request, defaults }) {
     if (!isRecord(options)) throw new TypeError("agent config must be an object");
     const provider = requireString(options.provider === undefined ? inherited.provider : options.provider, "provider");
     const model = requireString(options.model === undefined ? inherited.model : options.model, "model");
+    const maxTokens = options.maxTokens === undefined ? inherited.maxTokens : options.maxTokens;
     const effort = options.effort === undefined ? inherited.effort : options.effort;
     if (!["auto", "none", "minimal", "low", "medium", "high", "xhigh", "max"].includes(effort)) {
       throw new TypeError("effort must be auto, none, minimal, low, medium, high, xhigh, or max");
@@ -102,9 +103,9 @@ export function createAgentAPI({ request, defaults }) {
       provider, model, effort, hooks,
       name: options.name === undefined ? "agent" : requireString(options.name, "name"),
       system: options.system === undefined ? "" : requireString(options.system, "system", true),
-      maxTokens: requireLimit(options.maxTokens === undefined ? (inherited.maxTokens || 0) : options.maxTokens, "maxTokens"),
       maxSteps: requireLimit(options.maxSteps === undefined ? 0 : options.maxSteps, "maxSteps"),
     };
+    if (maxTokens !== undefined) config.maxTokens = requireLimit(maxTokens, "maxTokens");
     if (budget !== undefined) config.contextBudget = contextBudget(budget);
     if (policy !== undefined) config.contextPolicy = contextPolicy(policy);
     if (limits !== undefined) config.executionLimits = executionLimits(limits);

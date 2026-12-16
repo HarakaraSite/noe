@@ -208,12 +208,23 @@ func (b *Binding) call(ctx context.Context, method, payload string) (any, error)
 		}
 		return models, err
 	case "generate":
-		var q provider.Request
-		if err := json.Unmarshal([]byte(payload), &q); err != nil {
+		// Keep an explicit zero distinct from an omitted JS option without
+		// changing the provider's integer request field.
+		var options struct {
+			provider.Request
+			MaxTokens *int `json:"maxTokens"`
+		}
+		if err := json.Unmarshal([]byte(payload), &options); err != nil {
 			return nil, err
 		}
-		if strings.TrimSpace(q.Provider) == "" || strings.TrimSpace(q.Model) == "" || len(q.Messages) == 0 || q.MaxTokens < 0 {
+		q := options.Request
+		if strings.TrimSpace(q.Provider) == "" || strings.TrimSpace(q.Model) == "" || len(q.Messages) == 0 || (options.MaxTokens != nil && *options.MaxTokens < 0) {
 			return nil, errors.New("model: provider, model and messages are required")
+		}
+		if options.MaxTokens != nil {
+			q.MaxTokens = *options.MaxTokens
+		} else {
+			q.MaxTokens = provider.LookupModel(ctx, b.service, q.Provider, q.Model).DefaultMaxTokens
 		}
 		return b.service.Generate(ctx, q)
 	case "decide":

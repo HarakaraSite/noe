@@ -197,8 +197,8 @@ func (h *Host) start(requestContext context.Context, op *Operation, request star
 		finalDone:   make(chan struct{}),
 	}
 	var resolvedModelWindow, resolvedMaxOutput *int64
-	if instructionErr == nil {
-		resolvedModelWindow, resolvedMaxOutput = h.contextModelLimitsContext(requestCtx, request.Provider, request.Model)
+	if instructionErr == nil && managedInstance == nil {
+		resolvedModelWindow, resolvedMaxOutput, _ = h.modelLimits(requestCtx, request.Provider, request.Model)
 	}
 	h.mu.Lock()
 	if err := requestCtx.Err(); err != nil {

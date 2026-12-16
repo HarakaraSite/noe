@@ -164,22 +164,26 @@ func TestContextCatalogOutputReserveIsResolvedPerProviderAndModel(t *testing.T) 
 	windowA := int64(128_000)
 	windowB := int64(256_000)
 	catalog := agentTestModelService{catalog: []model.Model{
-		{Provider: "fixture-a", Model: "model-a", Kind: "agent", ContextWindow: windowA, MaxOutputTokens: 12_000},
+		{Provider: "fixture-a", Model: "model-a", Kind: "agent", ContextWindow: windowA, MaxOutputTokens: 12_000, DefaultMaxTokens: 300},
 		{Provider: "fixture-a", Model: "model-b", Kind: "agent", ContextWindow: windowA, MaxOutputTokens: 24_000},
 		{Provider: "fixture-b", Model: "model-a", Kind: "agent", ContextWindow: windowB, MaxOutputTokens: 36_000},
 	}}
 	h := NewHost(Options{Models: catalog})
 	defer h.Close()
 	for _, test := range []struct {
-		provider string
-		model    string
-		want     int64
+		provider    string
+		model       string
+		want        int64
+		wantDefault int
 	}{
-		{provider: "fixture-a", model: "model-a", want: 12_000},
+		{provider: "fixture-a", model: "model-a", want: 12_000, wantDefault: 300},
 		{provider: "fixture-a", model: "model-b", want: 24_000},
 		{provider: "fixture-b", model: "model-a", want: 36_000},
 	} {
-		gotWindow, gotOutput := h.contextModelLimits(test.provider, test.model)
+		gotWindow, gotOutput, gotDefault := h.modelLimits(t.Context(), test.provider, test.model)
+		if gotDefault != test.wantDefault {
+			t.Errorf("generation default %s/%s = %d, want %d", test.provider, test.model, gotDefault, test.wantDefault)
+		}
 		if gotOutput == nil || *gotOutput != test.want {
 			t.Errorf("catalog reserve %s/%s = %v, want %d", test.provider, test.model, gotOutput, test.want)
 		}
@@ -191,7 +195,7 @@ func TestContextCatalogOutputReserveIsResolvedPerProviderAndModel(t *testing.T) 
 			t.Errorf("catalog window %s/%s = %v, want %d", test.provider, test.model, gotWindow, wantWindow)
 		}
 	}
-	if gotWindow, gotOutput := h.contextModelLimits("fixture-a", "unknown"); gotWindow != nil || gotOutput != nil {
-		t.Errorf("unknown model metadata = %v/%v, want unknown", gotWindow, gotOutput)
+	if gotWindow, gotOutput, gotDefault := h.modelLimits(t.Context(), "fixture-a", "unknown"); gotWindow != nil || gotOutput != nil || gotDefault != 0 {
+		t.Errorf("unknown model metadata = %v/%v/%d, want unknown", gotWindow, gotOutput, gotDefault)
 	}
 }

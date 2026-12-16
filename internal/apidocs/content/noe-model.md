@@ -29,10 +29,16 @@ import { generate } from "noe:model";
 returns a provider response object with `message`, `finishReason`, and
 optional `usage`. `provider` and `model` must be nonempty strings. `messages`
 must be a nonempty array of JSON message objects. `tools` is an optional array
-of provider-compatible tool definitions. `maxTokens`, when present, must be a
-nonnegative integer; `effort` and `cacheKey` are forwarded to the selected
-provider. The response message and usage retain their provider-compatible JSON
-shape; handle provider-specific fields according to the selected adapter.
+of provider-compatible tool definitions. `effort` and `cacheKey` are forwarded
+to the selected provider. The response message and usage retain their
+provider-compatible JSON shape. Handle provider-specific fields according to
+the selected adapter.
+
+`maxTokens` is a nonnegative integer limit for this request. If omitted,
+`generate` uses the selected provider and model's `catalog.defaultMaxTokens`.
+An explicit `0` bypasses that default. With `0` or no configured limit, the
+provider settings apply. `maxOutputTokens` describes model capacity and never
+sets the generation limit.
 
 The configured model service receives this request directly. A custom
 provider that does not implement the operation returns its unsupported error;
@@ -62,9 +68,9 @@ import { list_models } from "noe:model";
 catalog metadata without loading credentials or contacting a provider. `kind`
 is `agent`, `decision`, or `image`. Each item contains `provider`, `model`,
 `kind`, and any available `description`, `tags`, `capabilities`,
-`contextWindow`, `maxOutputTokens`, and `efforts`. Missing metadata means
-unknown. The catalog is selection guidance, not a benchmark or allowlist;
-directly specified models are not limited to listed entries.
+`contextWindow`, `maxOutputTokens`, `defaultMaxTokens`, and `efforts`.
+Missing capability data means unknown. The catalog provides selection guidance.
+Directly specified models are not limited to listed entries.
 
 ```js
 import { list_models } from "noe:model";

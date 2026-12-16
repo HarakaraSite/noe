@@ -1,6 +1,7 @@
 package provider
 
 import (
+	"context"
 	jsonv1 "encoding/json"
 	json "encoding/json/v2"
 	"errors"
@@ -9,16 +10,17 @@ import (
 	"strings"
 )
 
-// ModelInfo is provider/SDK-independent selection data, never request parameters.
-// Missing capabilities and limits mean unknown, rather than unsupported or zero.
+// ModelInfo describes model capabilities and optional generation defaults.
+// MaxOutputTokens is capacity metadata. Only DefaultMaxTokens supplies a limit.
 type ModelInfo struct {
-	Kind            string          `json:"kind"`
-	Description     string          `json:"description,omitempty"`
-	Tags            []string        `json:"tags,omitempty"`
-	Capabilities    map[string]bool `json:"capabilities,omitempty"`
-	ContextWindow   int64           `json:"contextWindow,omitzero"`
-	MaxOutputTokens int64           `json:"maxOutputTokens,omitzero"`
-	Efforts         []string        `json:"efforts,omitempty"`
+	Kind             string          `json:"kind"`
+	Description      string          `json:"description,omitempty"`
+	Tags             []string        `json:"tags,omitempty"`
+	Capabilities     map[string]bool `json:"capabilities,omitempty"`
+	ContextWindow    int64           `json:"contextWindow,omitzero"`
+	MaxOutputTokens  int64           `json:"maxOutputTokens,omitzero"`
+	DefaultMaxTokens int             `json:"defaultMaxTokens,omitzero"`
+	Efforts          []string        `json:"efforts,omitempty"`
 }
 
 // Model identifies a model within a provider. Only public catalog data is exposed.
@@ -31,6 +33,25 @@ type Model struct {
 type ModelQuery struct {
 	Provider string `json:"provider,omitempty"`
 	Kind     string `json:"kind,omitempty"`
+}
+
+type modelLister interface {
+	ListModels(context.Context, ModelQuery) ([]Model, error)
+}
+
+// LookupModel returns optional settings for one provider/model pair. Custom
+// services may support generation without exposing a catalog.
+func LookupModel(ctx context.Context, catalog modelLister, name, id string) ModelInfo {
+	models, err := catalog.ListModels(ctx, ModelQuery{Provider: name})
+	if err != nil || ctx.Err() != nil {
+		return ModelInfo{}
+	}
+	for _, entry := range models {
+		if entry.Provider == name && entry.Model == id {
+			return entry.ModelInfo
+		}
+	}
+	return ModelInfo{}
 }
 
 // splitModel separates catalog metadata from a partial transport definition.
@@ -62,7 +83,7 @@ func splitModel(raw jsonv1.RawMessage) (*ModelInfo, map[string]any, error) {
 	if info.Kind != "agent" && info.Kind != "decision" && info.Kind != "image" {
 		return nil, nil, errors.New("catalog kind must be agent, decision, or image")
 	}
-	if info.ContextWindow < 0 || info.MaxOutputTokens < 0 {
+	if info.ContextWindow < 0 || info.MaxOutputTokens < 0 || info.DefaultMaxTokens < 0 {
 		return nil, nil, errors.New("catalog token limits must be nonnegative")
 	}
 	for _, effort := range info.Efforts {

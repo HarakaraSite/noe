@@ -173,11 +173,18 @@ context snapshotは[hook・実行groupガイド](hooks.md)を参照してくだ�
 `executionLimits`はrootのみ指定でき、省略項目は無制限、0は受付枠0です。
 runのsnapshotに`groupId`・`execution`・`context`が加わります。
 
-`config`は`{provider, model, effort, name?, system?, maxTokens?, maxSteps?, cacheKey?, hooks?, contextBudget?, contextPolicy?, executionLimits?}`です。rootで`provider`・`model`・`effort`を省略すると入力エラーです。子agentではprovider・model・effort・maxTokens・hooks・contextBudget・contextPolicyを省略時に起動元から継承します。その他の項目は自動継承しません。executionLimitsはrootのみ指定でき、子は同じgroupの残量を共有します。`provider`には組込みまたは外部設定で定義したIDを指定します。`model`と`name`は空でない文字列、`system`と`cacheKey`は文字列、`maxTokens`と`maxSteps`は0以上の整数です。`name`の既定値は`agent`、`system`は空文字、`maxTokens`と`maxSteps`は0です。`system`と自動読込みinstructionはinstanceの最初のtaskで構成して固定し、同じinstanceのqueue taskではinstruction fileを再読込みしません。新しいinstanceは独自のsystemと会話を持ちます。`instruction`は空でない文字列で、`keepAlive:true`なら省略できます。`options`は独立した第三引数で、受け取る項目は`keepAlive`と`allowDelegation`です。`keepAlive`を`config`へ入れないでください。instructionを省略してoptionsを渡す場合は、第二引数に`undefined`を置きます。たとえば`spawn_agent({name:"worker"}, undefined, {keepAlive:true})`はidleで起動し、queueにtaskが届くまでモデルを呼びません。
+`config`は`{provider, model, effort, name?, system?, maxTokens?, maxSteps?, cacheKey?, hooks?, contextBudget?, contextPolicy?, executionLimits?}`です。rootで`provider`・`model`・`effort`を省略すると入力エラーです。子agentではprovider・model・effort・hooks・contextBudget・contextPolicyを省略時に起動元から継承します。executionLimitsはrootのみ指定でき、子は同じgroupの残量を共有します。`provider`には組込みまたは外部設定で定義したIDを指定します。`model`と`name`は空でない文字列、`system`と`cacheKey`は文字列、`maxTokens`と`maxSteps`は0以上の整数です。`name`の既定値は`agent`、`system`は空文字、`maxSteps`は0です。`system`と自動読込みinstructionはinstanceの最初のtaskで構成して固定し、同じinstanceのqueue taskではinstruction fileを再読込みしません。新しいinstanceは独自のsystemと会話を持ちます。`instruction`は空でない文字列で、`keepAlive:true`なら省略できます。`options`は独立した第三引数で、受け取る項目は`keepAlive`と`allowDelegation`です。`keepAlive`を`config`へ入れないでください。instructionを省略してoptionsを渡す場合は、第二引数に`undefined`を置きます。たとえば`spawn_agent({name:"worker"}, undefined, {keepAlive:true})`はidleで起動し、queueにtaskが届くまでモデルを呼びません。
 
 `effort`で指定できる値は`"auto"`・`"none"`・`"minimal"`・`"low"`・`"medium"`・`"high"`・`"xhigh"`・`"max"`です。明示的な`"auto"`は推論設定を送らず、provider/modelの既定動作に任せます。他の値はprovider設定の`effortField`（OpenRouterは`reasoning.effort`、OpenCode GoのChatは`reasoning_effort`）へ送り、各タスクで固定します。実際に利用できるエフォートと効果はmodel/providerに従います。NOEはモデル別の対応表による事前拒否や値の自動変更を行わず、APIからエラーが返ればprovider errorとして扱います。[OpenRouterのreasoning仕様](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens)を参照してください。
 
-`maxSteps`はタスクごとのモデル要求回数を制限します。0はNOE側の上限なしです。`maxTokens`はモデル要求ごとの出力上限で、会話全体の累計ではありません。0の場合、NOEはOpenRouterへ`max_tokens`を送りません。どちらの上限も指定しない場合、NOEは独自の上限を追加しません。
+`maxSteps`はタスクごとのモデル要求回数を制限します。0はNOE側の上限なしです。`maxTokens`はモデル要求ごとの出力上限で、会話全体の累計ではありません。
+
+An explicit `maxTokens` takes priority. A child that omits it inherits an
+explicit parent setting, including `0`. When no explicit value applies,
+`noe:agent` and the `generate` function in `noe:model` use the selected
+model's [`defaultMaxTokens`](model-catalog.md#per-model-output-limits).
+An explicit `0` or no configured limit leaves the provider settings in effect.
+`maxOutputTokens` describes capacity and can supply a fallback context reserve.
 
 `cacheKey`はOpenRouterの`session_id`として送られ、routingやprompt cacheで使われる値です。未指定（`undefined`を含む）の場合はinstanceの`agentId`を使い、同じinstanceの起動中はqueue taskをまたいでも全モデル要求へ同じセッションIDを送ります。別instance・子・孫はそれぞれ別IDです。taskごとの`runId`は引き続き個別に発行します。明示した`cacheKey`は各taskで再利用されます。`cacheKey: ""`は`session_id`を送らない指定です。queue会話の保持はNOE instanceが行い、cacheKeyは会話を保存・再開せず、キャッシュヒットも保証しません。[OpenRouter session_id仕様](https://openrouter.ai/docs/guides/best-practices/prompt-caching#using-session_id-for-sticky-sessions)を参照してください。
 
@@ -251,7 +258,9 @@ Control接続はローカルで稼働中のNOEに限られ、daemonや再起動�
 
 ### run_jsからの利用
 
-モデル向けの`run_js`でも必要なagent操作を`noe:agent`から明示importします。暗黙の事前束縛はありません。親が委譲先を待つ際は`wait_tasks`で集合全体を待ち、steer理由ならtoolを終了して親へ判断を返します。`run_js`呼出しごとに同じGoプロセス内で新しいstdlib runtimeが動き、通常のJavaScript変数は呼出し間で保持されません。子はprovider・model・effort・maxTokensを省略時に親runから継承し、name・system・maxSteps・cacheKey・履歴は継承しません。
+モデル向けの`run_js`でも必要なagent操作を`noe:agent`から明示importします。暗黙の事前束縛はありません。親が委譲先を待つ際は`wait_tasks`で集合全体を待ち、steer理由ならtoolを終了して親へ判断を返します。`run_js`呼出しごとに同じGoプロセス内で新しいstdlib runtimeが動き、通常のJavaScript変数は呼出し間で保持されません。
+
+Children inherit omitted provider, model, effort and explicit `maxTokens` settings. Each child resolves catalog defaults for its own model. Children do not inherit name, system, maxSteps, cacheKey or history.
 
 捕捉するstdout・stderrは、それぞれ元の出力の先頭32KiBと末尾32KiB、合計64KiBまでを保持します。上限以内の出力は変更しません。超過した場合は途中に`[NOE: output truncated; N bytes omitted]`を挿入し、結果に`stdoutOmittedBytes`・`stderrOmittedBytes`を該当streamについて追加します。UTF-8の切断位置は文字境界へ寄せるため、保持量が数バイト減る場合があります。超過分も読み捨て続けるため、上限到達で子プロセスを停止したり出力pipeを詰まらせたりしません。省略だけで`exitCode`や`reason`は変更しません。managed task runtimeの捕捉出力も同じ制限に従います。
 

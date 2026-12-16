@@ -250,7 +250,8 @@ func (op *Operation) Defaults() string {
 	if op.task != nil && op.task.instance != nil {
 		config = publicConfig(op.task.instance.config.Config)
 	} else if owner := h.currentOwnerRunLocked(op); owner != nil {
-		config = configFromRun(owner.config)
+		config = owner.inheritedConfig()
+		config.Name = owner.config.Name
 	}
 	h.mu.Unlock()
 	encoded, err := json.Marshal(config)
@@ -264,6 +265,7 @@ func publicConfig(config Config) Config {
 	return Config{
 		Provider: config.Provider, Model: config.Model,
 		MaxTokens: config.MaxTokens, Effort: config.Effort,
+		maxTokensPresent:     config.maxTokensPresent,
 		Hooks:                cloneHookModules(config.hookModules()),
 		ContextBudget:        cloneContextBudget(config.ContextBudget),
 		contextBudgetPresent: config.contextBudgetPresent || config.ContextBudget != nil,
@@ -272,9 +274,10 @@ func publicConfig(config Config) Config {
 	}
 }
 
-func configFromRun(run runConfig) Config {
-	return Config{
-		Provider: run.Provider, Model: run.Model, Name: run.Name,
+func (owner *agentRun) inheritedConfig() Config {
+	run := owner.config
+	config := Config{
+		Provider: run.Provider, Model: run.Model,
 		MaxTokens: run.MaxTokens, Effort: run.Effort,
 		Hooks:                cloneHookModules(run.Hooks),
 		ContextBudget:        cloneContextBudget(run.ContextBudget),
@@ -282,4 +285,10 @@ func configFromRun(run runConfig) Config {
 		ContextPolicy:        cloneContextPolicy(run.ContextPolicy),
 		contextPolicyPresent: run.ContextPolicyPresent || run.ContextPolicy != nil,
 	}
+	if owner.instance != nil {
+		// A run's effective limit can include its model's catalog default.
+		config.MaxTokens = owner.instance.config.MaxTokens
+		config.maxTokensPresent = owner.instance.config.maxTokensPresent
+	}
+	return config
 }

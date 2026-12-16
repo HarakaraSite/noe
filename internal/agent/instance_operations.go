@@ -24,11 +24,20 @@ func (h *Host) spawn(requestContext context.Context, op *Operation, req spawnReq
 		return spawnResponse{}, newOperationError(400, "provider", err.Error())
 	}
 	req.Config.Effort = effort
+	modelWindow, modelMaxOutput, defaultMaxTokens := h.modelLimits(requestCtx, req.Config.Provider, req.Config.Model)
+	if requestCtx.Err() != nil {
+		return spawnResponse{}, newOperationError(409, "cancelled", requestCtx.Err().Error())
+	}
 	// Group limits belong to this registration, and must not become child
 	// defaults through the task's execution configuration.
 	executionConfig := req.Config
 	executionConfig.ExecutionLimits = nil
 	executionConfig.executionLimitsPresent = false
+	// Only the task gets the model default. Children inherit the original
+	// registration, including an explicit zero, even when they switch models.
+	if !executionConfig.maxTokensPresent && executionConfig.MaxTokens == 0 {
+		executionConfig.MaxTokens = defaultMaxTokens
+	}
 	encoded, err := json.Marshal(executionConfig)
 	if err != nil {
 		return spawnResponse{}, newOperationError(500, "broker", "could not encode agent configuration")
@@ -52,10 +61,6 @@ func (h *Host) spawn(requestContext context.Context, op *Operation, req spawnReq
 			return spawnResponse{}, newOperationError(500, "broker", "could not allocate task activity")
 		}
 		initial = newTaskCommand(commandID, commandActivityID, *req.Instruction)
-	}
-	modelWindow, modelMaxOutput := h.contextModelLimitsContext(requestCtx, req.Config.Provider, req.Config.Model)
-	if requestCtx.Err() != nil {
-		return spawnResponse{}, newOperationError(409, "cancelled", requestCtx.Err().Error())
 	}
 	h.mu.Lock()
 	if op.closed || op.ctx.Err() != nil || h.closed {

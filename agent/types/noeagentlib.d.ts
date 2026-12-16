@@ -56,7 +56,10 @@ declare namespace NOEAgent {
     effort?: Effort;
     name?: string;
     system?: string;
-    /** Nonnegative integer; zero leaves the provider default. */
+    /**
+     * Nonnegative integer per request. Omission inherits an explicit parent
+     * value or uses the model's defaultMaxTokens. Zero leaves the provider default.
+     */
     maxTokens?: number;
     /** Nonnegative integer; zero means no per-task model-call limit. */
     maxSteps?: number;
@@ -86,7 +89,10 @@ declare namespace NOEAgent {
     tags?: readonly string[];
     capabilities?: Readonly<Record<string, boolean>>;
     contextWindow?: number;
+    /** Output capacity used as a fallback for context budgeting. */
     maxOutputTokens?: number;
+    /** Per-request output limit when no explicit maxTokens applies. */
+    defaultMaxTokens?: number;
     efforts?: readonly string[];
   }
 
@@ -374,7 +380,7 @@ declare namespace NOEAgent {
     messages: readonly JSONRecord[];
     tools?: readonly JSONRecord[];
     cacheKey?: string;
-    /** Nonnegative integer. */
+    /** Nonnegative integer. Omission uses the model's defaultMaxTokens. Zero leaves the provider default. */
     maxTokens?: number;
     effort?: string;
   }

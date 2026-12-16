@@ -145,7 +145,7 @@ group summaryの`groupId`・`counters`・`limits`・`elapsedMs`・任意`usage`/
 `contextPolicy`は省略または`{}`なら自動切り捨てを有効にし、子では省略時に継承する。
 `contextPolicy: null`は切り捨てを無効化する設定で、context通知は続ける。
 `retainRatio`は`0 < ratio < 1`で指定し、既定値は`0.1`。任意の`responseReserveTokens`は正のsafe integerで、window由来の予算計算にだけ使い、providerの出力上限は変更しない。
-正の`maxTokens`も応答予約として扱い、両方指定した場合は大きい方を使う。どちらもなければcatalogの`maxOutputTokens`が利用可能な場合に使う。
+The response reserve uses the larger of `responseReserveTokens` and the effective positive `maxTokens`, including a [model default](model-catalog.md#per-model-output-limits). If neither applies, the catalog's `maxOutputTokens` supplies the fallback reserve when available.
 windowが不明で明示予算もなければ、NOEは総入力目安として1,000,000 tokensを使うが、モデルwindowの値とは扱わない。
 同じinstanceの次queue taskにもpolicy設定を保ち、trim後の会話履歴・trim回数・直近のtrim情報も続ける。
 各taskのrun IDと実行runtimeは新しく、hook moduleも再読込みする。新しいagent instanceは独立したsystem・会話・trim状態を持つ。

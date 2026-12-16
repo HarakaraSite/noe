@@ -8,7 +8,7 @@ import (
 	"errors"
 	"math"
 
-	"forge.harakara.site/littleisland/noe/v2/agent/model"
+	"forge.harakara.site/littleisland/noe/v2/internal/agent/provider"
 	"forge.harakara.site/littleisland/noe/v2/internal/jsonutil"
 )
 
@@ -245,32 +245,18 @@ func floorNinetyPercent(tokens int64) int64 {
 	return (tokens/10)*9 + (tokens%10)*9/10
 }
 
-func (h *Host) contextModelLimits(providerName, modelName string) (*int64, *int64) {
-	return h.contextModelLimitsContext(h.ctx, providerName, modelName)
-}
-
-func (h *Host) contextModelLimitsContext(ctx context.Context, providerName, modelName string) (*int64, *int64) {
+func (h *Host) modelLimits(ctx context.Context, providerName, modelName string) (window, output *int64, defaultMaxTokens int) {
 	if h.opts.Models == nil || ctx == nil {
-		return nil, nil
+		return nil, nil, 0
 	}
-	models, err := h.opts.Models.ListModels(ctx, model.ModelQuery{Provider: providerName, Kind: "agent"})
-	if err != nil || ctx.Err() != nil {
-		return nil, nil
+	info := provider.LookupModel(ctx, h.opts.Models, providerName, modelName)
+	if info.Kind == "agent" {
+		if info.ContextWindow > 0 {
+			window = &info.ContextWindow
+		}
+		if info.MaxOutputTokens > 0 {
+			output = &info.MaxOutputTokens
+		}
 	}
-	for _, entry := range models {
-		if entry.Provider != providerName || entry.Model != modelName {
-			continue
-		}
-		var window, output *int64
-		if entry.ContextWindow > 0 {
-			value := entry.ContextWindow
-			window = &value
-		}
-		if entry.MaxOutputTokens > 0 {
-			value := entry.MaxOutputTokens
-			output = &value
-		}
-		return window, output
-	}
-	return nil, nil
+	return window, output, info.DefaultMaxTokens
 }

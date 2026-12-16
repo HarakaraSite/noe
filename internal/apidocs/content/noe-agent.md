@@ -44,7 +44,7 @@ A managed agent owns its task runtime and descendants. A returned snapshot is a 
 | `effort` | `auto`, `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`; required on a root and inherited by a child when omitted. `auto` leaves provider defaults unchanged. |
 | `name` | Display name; defaults to `agent`. Not inherited by a child. |
 | `system` | Additional system instructions; defaults to empty and is not inherited by a child. |
-| `maxTokens` | Nonnegative output-token limit; `0` leaves the provider default. Inherited by a child when omitted. |
+| `maxTokens` | Nonnegative output-token limit per request. Omission uses an explicit parent setting if available, then the selected model's `defaultMaxTokens`. An explicit `0` skips the catalog default and leaves the limit to the provider. |
 | `maxSteps` | Nonnegative model-call limit for one task; `0` is unlimited. Not inherited by a child; each queued task gets a fresh counter and uses the instance's configured value. |
 | `cacheKey` | Optional provider session/cache identifier. Omitted uses the instance agentId, stable across queued tasks and distinct from each task runId. Separate instances, including children, have separate IDs. An explicit value is reused for each queued task, while `""` omits the provider session/cache field. It does not save or restore conversation history. |
 | `hooks` | Ordered ESM module paths or import-map aliases. Children inherit when omitted; `[]` clears inherited hooks. See [Hooks](#hooks). |
@@ -95,7 +95,7 @@ if (snapshot.lastResult?.state === "completed") {
 
 A root launch requires `provider`, `model`, and `effort`; a child inherits omitted values from its parent. Running accepted work uses the configured provider and may incur cost.
 
-The new instance belongs to the current owner. A fresh instance has its own conversation and system instructions. A new child inherits provider, model, effort, maxTokens, hooks, contextBudget, and contextPolicy when those fields are omitted; it does not inherit name, system, maxSteps, or cacheKey. Root execution limits remain shared and cannot be overridden by a child.
+The new instance belongs to the current owner. A fresh instance has its own conversation and system instructions. A new child inherits provider, model, effort, hooks, contextBudget, and contextPolicy when those fields are omitted. It inherits only explicit `maxTokens` settings, including `0`. Without one, it uses its own model's `defaultMaxTokens` if configured. The child does not inherit name, system, maxSteps, or cacheKey. Root execution limits remain shared and cannot be overridden by a child.
 
 ## observe_agent
 
@@ -203,7 +203,9 @@ still reflect decisions made while the instruction was active.
 
 ## list_models
 
-`list_models({provider?, kind?} = {}) -> Promise<ModelInfo[]>` reads the merged catalog of curated model metadata without loading credentials or contacting a provider. `kind` is `agent`, `decision`, or `image`. Entries are sorted by provider and model and contain `provider`, `model`, `kind`, and available `description`, `tags`, `capabilities`, `contextWindow`, `maxOutputTokens`, and `efforts` fields. Missing metadata means unknown; the list is selection guidance, not a benchmark or allowlist. Directly specified models are not restricted to listed entries.
+`list_models({provider?, kind?} = {}) -> Promise<ModelInfo[]>` reads the merged catalog without loading credentials or contacting a provider. `kind` is `agent`, `decision`, or `image`. Entries are sorted by provider and model and contain `provider`, `model`, `kind`, and available `description`, `tags`, `capabilities`, `contextWindow`, `maxOutputTokens`, `defaultMaxTokens`, and `efforts` fields. Missing capability data means unknown. The catalog provides selection guidance. Directly specified models are not restricted to listed entries.
+
+`defaultMaxTokens` supplies an optional output limit for generation. A positive effective limit also counts toward the context response reserve. `maxOutputTokens` describes capacity and provides a fallback reserve when neither a positive limit nor `contextPolicy.responseReserveTokens` applies. It never sets a generation limit.
 
 ## AgentSnapshot
 
