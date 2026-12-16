@@ -5414,3 +5414,21 @@ and `/home/agent/projects/noe/noe`. Both report `noe v2.34.0` and match
 SHA256 `0712988ce035aff6d47fc66bdfee7716ea331e4fea6d01f5276907406147af04`.
 PATH resolves to `/home/agent/.local/bin/noe`. Both previous v2.33.0
 executables are retained under `/var/tmp/noe-v2.34.0-install-p9_q3n0o`.
+
+## v2.35.0 preparation — 2026-12-17
+
+The release includes per-model `defaultMaxTokens` from `949a195`.
+With Go 1.27.2, workspace mode off and the unchanged module pins, tests
+passed for the agent, provider, model binding, API docs and public model
+packages. Focused runtime, CLI and public agent tests covered generation,
+explicit zero, child inheritance and overrides, context reserves and catalog
+access. The queued-start invalidation fixture now pauses at provider
+validation because managed starts reuse model limits from spawn. All four
+invalidation scenarios passed without changing their assertions.
+
+The portable and Go-host agent consumers passed with the checkout and
+an independent module artifact. The TypeScript result was reused. The
+version test passed. A CGO-free Linux amd64 candidate reported `noe v2.35.0`.
+A loopback provider verified both JavaScript generation paths with a model
+default, a positive override, explicit zero and no configured limit.
+No built-in model or user configuration was changed.

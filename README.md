@@ -39,7 +39,11 @@ and the [filesystem migration](docs/development/stdlib-noe-fs.md).
 · [Examples](examples/README.md)
 · [日本語](README.ja.md)
 
-[v2.34.0 release notes](docs/releases/v2.34.0.md) · [Download binaries](https://forge.harakara.site/littleisland/noe/releases/tag/v2.34.0)
+[v2.35.0 release notes](docs/releases/v2.35.0.md) · [Download binaries](https://forge.harakara.site/littleisland/noe/releases/tag/v2.35.0)
+
+v2.35.0 lets you set a [per-model output limit](docs/model-catalog.md#per-model-output-limits)
+with `catalog.defaultMaxTokens` for `noe:agent` and `noe:model` generation.
+An explicit `maxTokens` takes priority, including `0` to use provider settings.
 
 v2.34.0 adds `noe:acp` for calling external agents from JavaScript.
 Start an adapter for one instruction, close it, and resume the conversation

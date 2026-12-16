@@ -35,7 +35,11 @@ Cのツールチェーンは不要です。
 
 この文書は日本語版です。正本は[英語版README](README.md)です。
 
-[v2.34.0 release notes](docs/releases/v2.34.0.md) · [Download binaries](https://forge.harakara.site/littleisland/noe/releases/tag/v2.34.0)
+[v2.35.0 release notes](docs/releases/v2.35.0.md) · [Download binaries](https://forge.harakara.site/littleisland/noe/releases/tag/v2.35.0)
+
+v2.35.0 lets you set a [per-model output limit](docs/model-catalog.md#per-model-output-limits)
+with `catalog.defaultMaxTokens` for `noe:agent` and `noe:model` generation.
+An explicit `maxTokens` takes priority, including `0` to use provider settings.
 
 v2.34.0 adds `noe:acp` for calling external agents from JavaScript.
 An adapter can exit after each instruction and resume from a saved
