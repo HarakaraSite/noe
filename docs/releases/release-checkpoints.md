@@ -5432,3 +5432,29 @@ version test passed. A CGO-free Linux amd64 candidate reported `noe v2.35.0`.
 A loopback provider verified both JavaScript generation paths with a model
 default, a positive override, explicit zero and no configured limit.
 No built-in model or user configuration was changed.
+
+## v2.35.0 publication and installation — 2026-12-17
+
+The annotated tag `b1c305e63c430b04a93420a75b65957f44feb03f` points to
+`43dcbeb0b52f09fc3d6b566a6d5fa2d84ab9fdc7`, matching the remote tag and
+workflow commit. Forgejo run 267 (job 288) succeeded. Release 204 was
+published as the latest stable release with the tagged notes, six binaries
+and `SHA256SUMS`.
+[Workflow](https://forge.harakara.site/littleisland/noe/actions/runs/78) · [Release](https://forge.harakara.site/littleisland/noe/releases/tag/v2.35.0)
+
+All six downloads matched the published SHA-256 checksums, target OS and
+architecture, Go 1.27.2, CGO-free build settings, clean tagged revision and
+pinned dependency checksums. The Linux amd64 asset reported `noe v2.35.0`
+and passed the loopback output-limit and reserve checks. The Go module
+resolved directly at v2.35.0 with go-quickjs v0.46.0 and matched the tag
+across all 30 changed files. The external stdlib consumer and both agent
+consumer modes passed without a local replacement.
+
+On vm200 the verified asset was installed atomically at each of
+`/home/agent/.local/bin/noe` and `/home/agent/projects/noe/noe`. Both report
+`noe v2.35.0` and match SHA256
+`5a72f136ee082fd714ac588bb8f59a9c40e4bcd5a3ab81a418626dcc964458cd`.
+The login shell resolves `noe` to the first path. Its previous v2.34.0 binary
+is retained at `/home/agent/.local/share/noe/backups/v2.35.0-f1214c87/noe-v2.34.0`.
+The project path had no previous binary. The separate noebot runtime was
+not changed or restarted.

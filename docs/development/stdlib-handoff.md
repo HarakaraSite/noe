@@ -1,19 +1,34 @@
 # Standard library session handoff
 
-Updated 2026-12-02 after v2.34.0 publication and local installation. Filesystem
+Updated 2026-12-17 after v2.35.0 publication and local installation. Filesystem
 streaming and HMAC/JWK are included from `f4a1418`; completed implementation
 checks are reused. Managed Responses WebSocket implementation is committed as
 `7209bc4`; the v2.29.0 tag points to `260c60a`. SQLite row iteration is committed
 as `aa79508`; the v2.28.0 tag points to `4d72c30`.
 Blob/File/FormData corrections and managed context-analysis reuse are included
-from `e2c8cfc`. Both local executables now run v2.34.0.
+from `e2c8cfc`. Both local executables now run v2.35.0.
 JavaScript guidance is published as part of the built-in agent instructions.
 The prior provider SDK updates remain included. Managed Responses WebSocket
 continuation is published for ChatGPT OAuth and API-key providers.
 Standalone session APIs remain memo-only. Linked
 implementation and release records remain canonical.
 
-## Current release — v2.34.0 published and installed
+## Current release — v2.35.0 published and installed
+
+Per-model `catalog.defaultMaxTokens` from `949a195` applies to `noe:agent`
+and `generate()` in `noe:model`. Explicit limits, including zero, take
+priority. Children inherit explicit settings but resolve defaults for their
+own models. No built-in model sets a default.
+[Release notes](../releases/v2.35.0.md)
+
+The tag points to `43dcbeb0b52f09fc3d6b566a6d5fa2d84ab9fdc7`. All six
+binaries passed checksum and build metadata checks. The verified Linux
+amd64 binary passed the loopback generation checks and is installed at
+both local paths on vm200. The previous user binary is retained; the
+project path was new. The external Go consumers passed against the tag.
+[Publication and installation record](../releases/release-checkpoints.md#v2350-publication-and-installation--2026-12-17)
+
+## Previous release — v2.34.0 published and installed
 
 JavaScript can run an ACP v2 preview adapter per instruction and resume a
 conversation using its saved session ID. This release includes the embedded
